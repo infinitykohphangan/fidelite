@@ -14,8 +14,9 @@ create table public.merchants (
   owner_id        uuid not null references auth.users(id) on delete cascade,
   name            text not null,
   slug            text unique not null,
-  stamps_required int  not null default 10 check (stamps_required between 3 and 30),
-  reward_label    text not null default '1 cocktail signature offert',
+  stamps_required int  not null default 5 check (stamps_required between 3 and 30),
+  reward_label    text not null default '1 free house cocktail',
+  member_perk     text not null default '10% off food',
   card_color      text not null default '#1E293B',
   accent_color    text not null default '#D4AF37',
   created_at      timestamptz not null default now()
@@ -159,6 +160,17 @@ create policy "cards_customer_join" on public.loyalty_cards for insert with chec
 create policy "tx_customer_read" on public.transactions for select using (
   exists (select 1 from loyalty_cards lc where lc.id = card_id and lc.customer_id = my_customer_id()));
 create policy "tx_staff_read" on public.transactions for select using (is_merchant_staff(merchant_id));
+
+-- ---------- Droits d'accès de l'API (les règles RLS ci-dessus filtrent ensuite les lignes) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.merchants to anon, authenticated;
+grant insert, update on public.merchants to authenticated;
+grant select, insert, update on public.customers to authenticated;
+grant select, insert on public.loyalty_cards to authenticated;
+grant select on public.transactions to authenticated;
+grant select, insert, delete on public.merchant_staff to authenticated;
+grant execute on function public.add_stamps(uuid,int), public.redeem_reward(uuid), public.find_card_by_code(uuid,text), public.is_merchant_staff(uuid), public.my_customer_id() to authenticated;
+revoke execute on function public.add_stamps(uuid,int), public.redeem_reward(uuid), public.find_card_by_code(uuid,text) from anon, public;
 
 -- ---------- Création automatique du profil client à l'inscription ----------
 create or replace function public.handle_new_user()

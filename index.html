@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Infinity Beach Club – Fidélité</title>
+<title>Infinity Beach Club – Loyalty</title>
 <meta name="theme-color" content="#1E293B">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 </style>
 </head>
 <body>
-<div id="root"><p style="padding:24px;font-family:system-ui">Chargement…</p></div>
+<div id="root"><p style="padding:24px;font-family:system-ui">Loading…</p></div>
 
 <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 {
 /* ===================== Configuration ===================== */
 const SUPABASE_URL = 'https://adjiuhrqcnyjplcuxjre.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_KmFExiyvz05rV90nfoc_LQ_UFkdIhJO'; // clé publique (protégée par les règles RLS)
+const SUPABASE_KEY = 'sb_publishable_KmFExiyvz05rV90nfoc_LQ_UFkdIhJO'; // public key (protected by RLS rules)
 const MERCHANT_SLUG = 'infinity';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -57,10 +57,10 @@ const P = {
   hist:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2', out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', wal:'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'
 };
 const I = ({ n, s = 20, c = '' }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className=${c} aria-hidden="true"><path d=${P[n]}/></svg>`;
-const fmt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const fmt = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const startOfMonth = () => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; };
-const errMsg = e => (e && (e.message || e.error_description)) || 'Une erreur est survenue';
+const errMsg = e => (e && (e.message || e.error_description)) || 'Something went wrong';
 
 const QR = ({ text, size = 230 }) => {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -76,8 +76,8 @@ const Card = ({ m, code, stamps, bump }) => {
   <div className="relative rounded-3xl p-5 text-white shadow-xl overflow-hidden" style=${{ background: `linear-gradient(150deg, ${m.card_color}, color-mix(in srgb, ${m.card_color} 70%, #000))` }}>
     <svg className="absolute -right-10 -top-10 opacity-20" width="180" height="180" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="22" fill="#D4AF37"/>${[...Array(12)].map((_, i) => html`<rect key=${i} x="48.5" y="8" width="3" height="14" rx="1.5" fill="#D4AF37" transform=${`rotate(${i * 30} 50 50)`}/>`)}</svg>
     <div className="relative flex items-start justify-between gap-3">
-      <div><div className="brand text-2xl leading-tight">${m.name}</div><div className="text-sm text-white/70">Carte fidélité · Koh Phangan</div></div>
-      <div className="text-right shrink-0"><div className="text-xs text-white/60">Carte n°</div><div className="font-bold tracking-wide text-sm">${code}</div></div>
+      <div><div className="brand text-2xl leading-tight">${m.name}</div><div className="text-sm text-white/70">Loyalty card · Koh Phangan</div></div>
+      <div className="text-right shrink-0"><div className="text-xs text-white/60">Card no.</div><div className="font-bold tracking-wide text-sm">${code}</div></div>
     </div>
     <div className="relative grid grid-cols-5 gap-2.5 mt-5">
       ${[...Array(req)].map((_, i) => { const on = i < stamps, last = i === req - 1;
@@ -85,9 +85,10 @@ const Card = ({ m, code, stamps, bump }) => {
           ${last && !on ? html`<${I} n="gift" s=${18}/>` : on ? html`<${I} n="check" s=${18}/>` : html`<span className="text-xs font-semibold">${i + 1}</span>`}</div>`; })}
     </div>
     <div className="relative mt-5">
-      <div className="flex justify-between text-sm"><span className="font-semibold">${Math.min(stamps, req)} / ${req} tampons</span><span className="text-white/70">${full ? 'Récompense prête !' : `Encore ${req - stamps}`}</span></div>
+      <div className="flex justify-between text-sm"><span className="font-semibold">${Math.min(stamps, req)} / ${req} stamps</span><span className="text-white/70">${full ? 'Reward ready!' : `${req - stamps} to go`}</span></div>
       <div className="h-2 rounded-full bg-white/15 mt-2 overflow-hidden"><div className="h-full rounded-full bg-[#D4AF37] transition-all duration-500" style=${{ width: pct + '%' }}/></div>
-      <div className="mt-3 flex items-center gap-2 text-sm"><${I} n="gift" s=${16} c="text-[#D4AF37]"/><span>Récompense : <b>${m.reward_label}</b></span></div>
+      <div className="mt-3 flex items-center gap-2 text-sm"><${I} n="gift" s=${16} c="text-[#D4AF37]"/><span>Reward: <b>${m.reward_label}</b></span></div>
+      ${m.member_perk ? html`<div className="mt-1 flex items-center gap-2 text-sm"><${I} n="check" s=${16} c="text-[#D4AF37]"/><span>Member perk: <b>${m.member_perk}</b></span></div>` : null}
     </div>
   </div>`;
 };
@@ -106,7 +107,7 @@ const ClientApp = ({ m, toast }) => {
     let { data: card } = await sb.from('loyalty_cards').select('*').eq('merchant_id', m.id).eq('customer_id', cust.id).maybeSingle();
     if (!card) { const r = await sb.from('loyalty_cards').insert({ merchant_id: m.id, customer_id: cust.id }).select().single(); card = r.data; }
     const { data: tx } = await sb.from('transactions').select('*').eq('card_id', card.id).order('created_at', { ascending: false }).limit(20);
-    if (prev.current !== null && card.stamps > prev.current) { setBump(card.stamps - prev.current); toast(`+${card.stamps - prev.current} tampon${card.stamps - prev.current > 1 ? 's' : ''} !`); }
+    if (prev.current !== null && card.stamps > prev.current) { setBump(card.stamps - prev.current); toast(`+${card.stamps - prev.current} stamp${card.stamps - prev.current > 1 ? 's' : ''}!`); }
     prev.current = card.stamps;
     setState({ loading: false, cust, card, tx: tx || [] });
   }, [m.id]);
@@ -117,20 +118,20 @@ const ClientApp = ({ m, toast }) => {
     e.preventDefault(); if (!name.trim()) return; setBusy(true);
     const { error } = await sb.auth.signInAnonymously({ options: { data: { full_name: name.trim() } } });
     setBusy(false); if (error) return toast(errMsg(error));
-    toast('Ta carte est prête !'); load();
+    toast('Your card is ready!'); load();
   };
 
-  if (state.loading) return html`<p className="p-6 mut">Chargement de ta carte…</p>`;
+  if (state.loading) return html`<p className="p-6 mut">Loading your card…</p>`;
   if (state.none) return html`
     <div className="p-5">
       <div className="brand text-3xl leading-tight mt-2">${m.name}</div>
-      <p className="mut mt-1">Ta carte fidélité en 10 secondes. Aucune appli à télécharger, aucun mot de passe.</p>
+      <p className="mut mt-1">Your loyalty card in 10 seconds. No app to download, no password.</p>
       <div className="mt-5 opacity-90"><${Card} m=${m} code="IBC-·····" stamps=${3}/></div>
       <form onSubmit=${join} className="mt-5 space-y-3">
-        <label className="block text-sm font-semibold" htmlFor="f-name">Ton prénom</label>
-        <input id="f-name" value=${name} onInput=${e => setName(e.target.value)} className="w-full pnl rounded-xl px-4 py-3" placeholder="Léa" autoComplete="given-name"/>
-        <button disabled=${busy} className="w-full rounded-xl bg-[#D4AF37] text-[#1b1406] font-bold py-3">${busy ? 'Création…' : 'Créer ma carte'}</button>
-        <p className="text-xs mut">Ta carte reste enregistrée sur ce téléphone. Ajoute l'appli à ton écran d'accueil pour la retrouver facilement.</p>
+        <label className="block text-sm font-semibold" htmlFor="f-name">Your first name</label>
+        <input id="f-name" value=${name} onInput=${e => setName(e.target.value)} className="w-full pnl rounded-xl px-4 py-3" placeholder="Emma" autoComplete="given-name"/>
+        <button disabled=${busy} className="w-full rounded-xl bg-[#D4AF37] text-[#1b1406] font-bold py-3">${busy ? 'Creating…' : 'Get my card'}</button>
+        <p className="text-xs mut">Your card is saved on this phone. Add the app to your home screen to find it easily.</p>
       </form>
     </div>`;
 
@@ -138,34 +139,34 @@ const ClientApp = ({ m, toast }) => {
   return html`
   <div className="p-4 pb-10">
     <div className="flex items-center justify-between mb-3">
-      <div><div className="text-sm mut">Bonjour</div><div className="font-bold text-lg">${cust.full_name}</div></div>
+      <div><div className="text-sm mut">Hello</div><div className="font-bold text-lg">${cust.full_name}</div></div>
     </div>
     <${Card} m=${m} code=${cust.public_code} stamps=${card.stamps} bump=${bump}/>
-    <button onClick=${() => setQr(true)} className="w-full mt-4 rounded-2xl bg-[#D4AF37] text-[#1b1406] font-bold py-4 flex items-center justify-center gap-2 text-lg"><${I} n="qr" s=${22}/>Afficher mon QR Code</button>
+    <button onClick=${() => setQr(true)} className="w-full mt-4 rounded-2xl bg-[#D4AF37] text-[#1b1406] font-bold py-4 flex items-center justify-center gap-2 text-lg"><${I} n="qr" s=${22}/>Show my QR code</button>
     <div className="grid grid-cols-2 gap-2 mt-2">
-      <button onClick=${() => toast('Bientôt disponible : Apple Wallet')} className="rounded-xl bg-black text-white text-sm font-semibold flex items-center justify-center gap-2"><${I} n="wal" s=${16}/>Apple Wallet</button>
-      <button onClick=${() => toast('Bientôt disponible : Google Wallet')} className="rounded-xl pnl text-sm font-semibold flex items-center justify-center gap-2"><${I} n="wal" s=${16}/>Google Wallet</button>
+      <button onClick=${() => toast('Apple Wallet: coming soon')} className="rounded-xl bg-black text-white text-sm font-semibold flex items-center justify-center gap-2"><${I} n="wal" s=${16}/>Apple Wallet</button>
+      <button onClick=${() => toast('Google Wallet: coming soon')} className="rounded-xl pnl text-sm font-semibold flex items-center justify-center gap-2"><${I} n="wal" s=${16}/>Google Wallet</button>
     </div>
     <div className="grid grid-cols-2 gap-2 mt-4">
-      <div className="pnl rounded-2xl p-3"><div className="text-xs mut">Récompenses obtenues</div><div className="text-2xl font-extrabold">${card.rewards_redeemed}</div></div>
-      <div className="pnl rounded-2xl p-3"><div className="text-xs mut">Membre depuis</div><div className="text-lg font-bold">${new Date(card.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</div></div>
+      <div className="pnl rounded-2xl p-3"><div className="text-xs mut">Rewards earned</div><div className="text-2xl font-extrabold">${card.rewards_redeemed}</div></div>
+      <div className="pnl rounded-2xl p-3"><div className="text-xs mut">Member since</div><div className="text-lg font-bold">${new Date(card.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div></div>
     </div>
-    <h3 className="font-bold mt-5 mb-2 flex items-center gap-2"><${I} n="hist" s=${18}/>Historique</h3>
+    <h3 className="font-bold mt-5 mb-2 flex items-center gap-2"><${I} n="hist" s=${18}/>History</h3>
     <ul className="pnl rounded-2xl">
-      ${tx.length === 0 ? html`<li className="p-4 mut text-sm">Pas encore de visite. Montre ton QR code au bar pour ton premier tampon.</li>` : null}
+      ${tx.length === 0 ? html`<li className="p-4 mut text-sm">No visits yet. Show your QR code at the bar to get your first stamp.</li>` : null}
       ${tx.map(t => html`<li key=${t.id} className="p-3 flex items-center gap-3 border-b last:border-0" style=${{ borderColor: 'var(--line)' }}>
         <span className=${`w-9 h-9 rounded-full grid place-items-center shrink-0 ${t.type === 'reward' ? 'bg-[#D4AF37] text-[#1b1406]' : 'bg-[#1E293B] text-white'}`}><${I} n=${t.type === 'reward' ? 'gift' : 'check'} s=${16}/></span>
-        <div className="flex-1"><div className="text-sm font-semibold">${t.type === 'reward' ? `Récompense : ${m.reward_label}` : `+${t.quantity} tampon${t.quantity > 1 ? 's' : ''}`}</div><div className="text-xs mut">${fmt(t.created_at)}</div></div></li>`)}
+        <div className="flex-1"><div className="text-sm font-semibold">${t.type === 'reward' ? `Reward: ${m.reward_label}` : `+${t.quantity} stamp${t.quantity > 1 ? 's' : ''}`}</div><div className="text-xs mut">${fmt(t.created_at)}</div></div></li>`)}
     </ul>
-    <p className="text-center text-xs mut mt-6"><a href="#staff" className="underline">Espace staff</a></p>
+    <p className="text-center text-xs mut mt-6"><a href="#staff" className="underline">Staff area</a></p>
     ${qr ? html`<div className="fixed inset-0 z-40 bg-black/70 grid place-items-center p-4" onClick=${() => setQr(false)} role="dialog" aria-modal="true">
       <div className="bg-white text-[#141a24] rounded-3xl p-6 w-full max-w-xs text-center" onClick=${e => e.stopPropagation()}>
         <div className="brand text-xl">${m.name}</div>
-        <div className="text-sm text-gray-500 mb-3">Montre ce code au bar</div>
+        <div className="text-sm text-gray-500 mb-3">Show this code at the bar</div>
         <div className="grid place-items-center"><${QR} text=${cust.public_code}/></div>
         <div className="mt-3 font-extrabold tracking-widest text-lg">${cust.public_code}</div>
         <div className="text-sm text-gray-500">${cust.full_name} · ${card.stamps}/${m.stamps_required}</div>
-        <button onClick=${() => setQr(false)} className="mt-4 w-full rounded-xl bg-[#1E293B] text-white font-semibold">Fermer</button>
+        <button onClick=${() => setQr(false)} className="mt-4 w-full rounded-xl bg-[#1E293B] text-white font-semibold">Close</button>
       </div></div>` : null}
   </div>`;
 };
@@ -173,15 +174,15 @@ const ClientApp = ({ m, toast }) => {
 /* ===================== Parcours staff ===================== */
 const StaffLogin = ({ onDone, toast }) => {
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [busy, setBusy] = useState(false);
-  const go = async e => { e.preventDefault(); setBusy(true); const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw }); setBusy(false); if (error) return toast('Connexion refusée : vérifie l’e-mail et le mot de passe'); onDone(); };
+  const go = async e => { e.preventDefault(); setBusy(true); const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw }); setBusy(false); if (error) return toast('Login failed: check your email and password'); onDone(); };
   return html`<form onSubmit=${go} className="p-5 space-y-3">
-    <div className="brand text-2xl">Espace staff</div><p className="mut text-sm">Réservé à l'équipe du bar.</p>
-    <label className="block text-sm font-semibold" htmlFor="s-mail">E-mail</label>
+    <div className="brand text-2xl">Staff area</div><p className="mut text-sm">For the bar team only.</p>
+    <label className="block text-sm font-semibold" htmlFor="s-mail">Email</label>
     <input id="s-mail" type="email" value=${email} onInput=${e => setEmail(e.target.value)} className="w-full pnl rounded-xl px-4 py-3" autoComplete="username"/>
-    <label className="block text-sm font-semibold" htmlFor="s-pw">Mot de passe</label>
+    <label className="block text-sm font-semibold" htmlFor="s-pw">Password</label>
     <input id="s-pw" type="password" value=${pw} onInput=${e => setPw(e.target.value)} className="w-full pnl rounded-xl px-4 py-3" autoComplete="current-password"/>
-    <button disabled=${busy} className="w-full rounded-xl bg-[#1E293B] text-white font-bold py-3">${busy ? 'Connexion…' : 'Se connecter'}</button>
-    <p className="text-center text-xs mut"><a href="#" className="underline">Retour à la carte client</a></p>
+    <button disabled=${busy} className="w-full rounded-xl bg-[#1E293B] text-white font-bold py-3">${busy ? 'Signing in…' : 'Sign in'}</button>
+    <p className="text-center text-xs mut"><a href="#" className="underline">Back to customer card</a></p>
   </form>`;
 };
 
@@ -192,7 +193,7 @@ const Scanner = ({ m, toast }) => {
     const c = v.trim().toUpperCase(); if (!c) return;
     const { data, error } = await sb.rpc('find_card_by_code', { p_merchant: m.id, p_code: c });
     if (error) return toast(errMsg(error));
-    if (!data || !data.length) { setHit(null); return toast('Code inconnu : ' + c); }
+    if (!data || !data.length) { setHit(null); return toast('Unknown code: ' + c); }
     setHit(data[0]); setDone(''); setCode('');
   };
   const stopCam = async () => { try { if (reader.current) { await reader.current.stop(); reader.current.clear(); } } catch (e) {} reader.current = null; setCam(false); };
@@ -200,7 +201,7 @@ const Scanner = ({ m, toast }) => {
     setCam(true); await new Promise(r => setTimeout(r, 50));
     try { reader.current = new Html5Qrcode('reader');
       await reader.current.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, txt => { stopCam(); if (navigator.vibrate) navigator.vibrate(80); find(txt); });
-    } catch (e) { setCam(false); toast('Caméra indisponible : autorise l’accès ou utilise la saisie manuelle'); }
+    } catch (e) { setCam(false); toast('Camera unavailable: allow access or type the code'); }
   };
   useEffect(() => () => { stopCam(); }, []);
   const act = async (fn, args, msg) => {
@@ -212,25 +213,26 @@ const Scanner = ({ m, toast }) => {
   return html`<div className="p-4 space-y-4">
     <div className="relative rounded-3xl bg-[#0b0f17] overflow-hidden min-h-[220px] grid place-items-center">
       <div id="reader" className="w-full"></div>
-      ${!cam ? html`<button onClick=${startCam} className="absolute inset-0 m-auto w-56 h-14 rounded-2xl bg-[#D4AF37] text-[#1b1406] font-bold flex items-center justify-center gap-2 text-lg"><${I} n="scan" s=${22}/>Scanner un client</button>` : html`<button onClick=${stopCam} className="absolute top-3 right-3 rounded-xl bg-white/90 px-4 font-semibold text-sm">Arrêter</button>`}
+      ${!cam ? html`<button onClick=${startCam} className="absolute inset-0 m-auto w-56 h-14 rounded-2xl bg-[#D4AF37] text-[#1b1406] font-bold flex items-center justify-center gap-2 text-lg"><${I} n="scan" s=${22}/>Scan a customer</button>` : html`<button onClick=${stopCam} className="absolute top-3 right-3 rounded-xl bg-white/90 px-4 font-semibold text-sm">Stop</button>`}
     </div>
     <form onSubmit=${e => { e.preventDefault(); find(code); }} className="flex gap-2">
-      <label htmlFor="m-code" className="sr-only">Code client</label>
-      <input id="m-code" value=${code} onInput=${e => setCode(e.target.value)} placeholder="Code manuel : IBC-XXXXX" className="flex-1 min-w-0 pnl rounded-xl px-4 uppercase"/>
+      <label htmlFor="m-code" className="sr-only">Customer code</label>
+      <input id="m-code" value=${code} onInput=${e => setCode(e.target.value)} placeholder="Type code: IBC-XXXXX" className="flex-1 min-w-0 pnl rounded-xl px-4 uppercase"/>
       <button className="rounded-xl bg-[#1E293B] text-white px-5 font-semibold">OK</button>
     </form>
     ${hit ? html`<div className="pnl rounded-3xl p-4">
       <div className="flex items-center gap-3">
         <span className="w-12 h-12 rounded-full bg-[#1E293B] text-white grid place-items-center font-bold">${(hit.full_name || '?').slice(0, 2).toUpperCase()}</span>
-        <div className="flex-1 min-w-0"><div className="font-bold text-lg leading-tight truncate">${hit.full_name}</div><div className="text-xs mut">${hit.public_code} · ${hit.rewards_redeemed} récompense(s) utilisée(s)</div></div>
+        <div className="flex-1 min-w-0"><div className="font-bold text-lg leading-tight truncate">${hit.full_name}</div><div className="text-xs mut">${hit.public_code} · ${hit.rewards_redeemed} reward(s) used</div></div>
         <div className="text-2xl font-extrabold">${hit.stamps}<span className="text-base mut">/${req}</span></div>
       </div>
       <div className="h-2 rounded-full mt-3 overflow-hidden" style=${{ background: 'var(--line)' }}><div className="h-full bg-[#D4AF37] transition-all" style=${{ width: Math.min(100, hit.stamps / req * 100) + '%' }}/></div>
+      ${m.member_perk ? html`<div className="mt-3 rounded-xl bg-[#D4AF37]/15 text-sm font-semibold px-3 py-2">Member: apply <b>${m.member_perk}</b></div>` : null}
       ${done ? html`<p className="mt-3 text-sm font-semibold text-emerald-600 flex items-center gap-1"><${I} n="check" s=${16}/>${done}</p>` : null}
-      <div className="grid grid-cols-3 gap-2 mt-4">${[1, 2, 3].map(n => html`<button key=${n} disabled=${busy || hit.stamps >= req} onClick=${() => act('add_stamps', { p_card: hit.card_id, p_qty: n }, `Tampon validé : +${Math.min(n, req - hit.stamps)}`)} className=${`rounded-xl font-bold text-xl h-14 ${hit.stamps >= req ? 'opacity-40 pnl' : 'bg-[#1E293B] text-white'}`}>+${n}</button>`)}</div>
-      <button disabled=${busy || hit.stamps < req} onClick=${() => act('redeem_reward', { p_card: hit.card_id }, 'Récompense validée, carte remise à zéro')} className=${`w-full mt-2 rounded-xl font-bold py-3 flex items-center justify-center gap-2 ${hit.stamps >= req ? 'bg-[#D4AF37] text-[#1b1406]' : 'pnl opacity-50'}`}><${I} n="gift" s=${18}/>Valider la récompense</button>
-      ${hit.stamps < req ? html`<p className="text-xs mut mt-2 text-center">Disponible quand la carte est pleine (${req} tampons).</p>` : null}
-    </div>` : html`<p className="text-sm mut text-center">Scanne le QR code du client ou tape son code.</p>`}
+      <div className="grid grid-cols-3 gap-2 mt-4">${[1, 2, 3].map(n => html`<button key=${n} disabled=${busy || hit.stamps >= req} onClick=${() => act('add_stamps', { p_card: hit.card_id, p_qty: n }, `Stamp added: +${Math.min(n, req - hit.stamps)}`)} className=${`rounded-xl font-bold text-xl h-14 ${hit.stamps >= req ? 'opacity-40 pnl' : 'bg-[#1E293B] text-white'}`}>+${n}</button>`)}</div>
+      <button disabled=${busy || hit.stamps < req} onClick=${() => act('redeem_reward', { p_card: hit.card_id }, 'Reward redeemed, card reset')} className=${`w-full mt-2 rounded-xl font-bold py-3 flex items-center justify-center gap-2 ${hit.stamps >= req ? 'bg-[#D4AF37] text-[#1b1406]' : 'pnl opacity-50'}`}><${I} n="gift" s=${18}/>Redeem reward</button>
+      ${hit.stamps < req ? html`<p className="text-xs mut mt-2 text-center">Available when the card is full (${req} stamps).</p>` : null}
+    </div>` : html`<p className="text-sm mut text-center">Scan the customer's QR code or type their code.</p>`}
   </div>`;
 };
 
@@ -249,32 +251,34 @@ const Dashboard = ({ m }) => {
       return { day, v: (last7.data || []).filter(t => { const c = new Date(t.created_at); return c >= day && c < next; }).reduce((s, t) => s + t.quantity, 0) }; });
     setD({ clients: cards.count || 0, today: sum(today), month: sum(month), rewards: rewards.count || 0, days });
   })(); }, [m.id]);
-  if (!d) return html`<p className="p-6 mut">Chargement…</p>`;
+  if (!d) return html`<p className="p-6 mut">Loading…</p>`;
   const max = Math.max(1, ...d.days.map(x => x.v));
   return html`<div className="p-4 space-y-4">
-    <div className="grid grid-cols-2 gap-2">${[['Clients inscrits', d.clients], ['Tampons aujourd’hui', d.today], ['Tampons ce mois', d.month], ['Récompenses réclamées', d.rewards]].map(([l, v]) => html`<div key=${l} className="pnl rounded-2xl p-3"><div className="text-xs mut">${l}</div><div className="text-3xl font-extrabold tabular-nums">${v}</div></div>`)}</div>
-    <div className="pnl rounded-2xl p-4"><div className="font-bold">Tampons, 7 derniers jours</div>
+    <div className="grid grid-cols-2 gap-2">${[['Members', d.clients], ['Stamps today', d.today], ['Stamps this month', d.month], ['Rewards redeemed', d.rewards]].map(([l, v]) => html`<div key=${l} className="pnl rounded-2xl p-3"><div className="text-xs mut">${l}</div><div className="text-3xl font-extrabold tabular-nums">${v}</div></div>`)}</div>
+    <div className="pnl rounded-2xl p-4"><div className="font-bold">Stamps, last 7 days</div>
       <div className="flex items-end gap-2 h-32 mt-3">${d.days.map(x => html`<div key=${x.day} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
         <span className="text-xs font-semibold">${x.v}</span><div className="w-full rounded-t-md bg-[#D4AF37]" style=${{ height: (x.v / max * 100) + '%', minHeight: 2, opacity: x.v ? 1 : .3 }}/>
-        <span className="text-xs mut">${x.day.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3)}</span></div>`)}</div></div>
+        <span className="text-xs mut">${x.day.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 3)}</span></div>`)}</div></div>
   </div>`;
 };
 
 const Settings = ({ m, setM, toast }) => {
-  const [f, setF] = useState({ stamps_required: m.stamps_required, reward_label: m.reward_label, card_color: m.card_color });
-  const save = async () => { const { data, error } = await sb.from('merchants').update(f).eq('id', m.id).select().single(); if (error) return toast('Seul le patron peut modifier les réglages'); setM(data); toast('Réglages enregistrés'); };
+  const [f, setF] = useState({ stamps_required: m.stamps_required, reward_label: m.reward_label, member_perk: m.member_perk || '', card_color: m.card_color });
+  const save = async () => { const { data, error } = await sb.from('merchants').update(f).eq('id', m.id).select().single(); if (error) return toast('Only the owner can change settings'); setM(data); toast('Settings saved'); };
   return html`<div className="p-4 space-y-4">
     <div className="pnl rounded-2xl p-4 space-y-3">
-      <label htmlFor="s-req" className="block font-bold">Nombre de tampons requis : ${f.stamps_required}</label>
-      <input id="s-req" type="range" min="5" max="15" value=${f.stamps_required} onInput=${e => setF({ ...f, stamps_required: +e.target.value })} className="w-full accent-[#D4AF37]"/>
-      <label htmlFor="s-rew" className="block font-bold">Récompense</label>
+      <label htmlFor="s-req" className="block font-bold">Stamps needed: ${f.stamps_required}</label>
+      <input id="s-req" type="range" min="3" max="15" value=${f.stamps_required} onInput=${e => setF({ ...f, stamps_required: +e.target.value })} className="w-full accent-[#D4AF37]"/>
+      <label htmlFor="s-rew" className="block font-bold">Reward</label>
       <input id="s-rew" value=${f.reward_label} onInput=${e => setF({ ...f, reward_label: e.target.value })} className="w-full pnl rounded-xl px-4 py-3"/>
-      <div className="font-bold">Couleur de la carte</div>
-      <div className="flex gap-3 flex-wrap">${['#1E293B', '#0E5E6F', '#7A2E3B', '#14532D', '#3B2A5C'].map(c => html`<button key=${c} onClick=${() => setF({ ...f, card_color: c })} aria-label=${'Couleur ' + c} className=${`w-11 h-11 rounded-full border-4 ${f.card_color === c ? 'border-[#D4AF37]' : 'border-transparent'}`} style=${{ background: c }}/>`)}</div>
-      <button onClick=${save} className="w-full rounded-xl bg-[#1E293B] text-white font-bold py-3">Enregistrer</button>
+      <label htmlFor="s-perk" className="block font-bold">Member perk</label>
+      <input id="s-perk" value=${f.member_perk} onInput=${e => setF({ ...f, member_perk: e.target.value })} className="w-full pnl rounded-xl px-4 py-3" placeholder="10% off food"/>
+      <div className="font-bold">Card colour</div>
+      <div className="flex gap-3 flex-wrap">${['#1E293B', '#0E5E6F', '#7A2E3B', '#14532D', '#3B2A5C'].map(c => html`<button key=${c} onClick=${() => setF({ ...f, card_color: c })} aria-label=${'Colour ' + c} className=${`w-11 h-11 rounded-full border-4 ${f.card_color === c ? 'border-[#D4AF37]' : 'border-transparent'}`} style=${{ background: c }}/>`)}</div>
+      <button onClick=${save} className="w-full rounded-xl bg-[#1E293B] text-white font-bold py-3">Save</button>
     </div>
-    <div className="text-sm mut">Aperçu</div>
-    <${Card} m=${{ ...m, ...f }} code="IBC-APERCU" stamps=${Math.round(f.stamps_required * .6)}/>
+    <div className="text-sm mut">Preview</div>
+    <${Card} m=${{ ...m, ...f }} code="IBC-PREVIEW" stamps=${Math.round(f.stamps_required * .6)}/>
   </div>`;
 };
 
@@ -289,13 +293,13 @@ const StaffApp = ({ m, setM, toast }) => {
   }, [m.id]);
   useEffect(() => { check(); }, [check]);
   const logout = async () => { await sb.auth.signOut(); setSt({ loading: false, login: true }); };
-  if (st.loading) return html`<p className="p-6 mut">Chargement…</p>`;
+  if (st.loading) return html`<p className="p-6 mut">Loading…</p>`;
   if (st.login) return html`<${StaffLogin} onDone=${check} toast=${toast}/>`;
-  if (st.denied) return html`<div className="p-5"><p>Le compte ${st.email} n'a pas accès à l'espace staff.</p><button onClick=${logout} className="mt-3 rounded-xl pnl px-4 font-semibold">Changer de compte</button></div>`;
-  const tabs = [['scan', 'Scanner', 'scan'], ['dash', 'Tableau de bord', 'chart'], ...(st.role === 'owner' ? [['set', 'Réglages', 'set']] : [])];
+  if (st.denied) return html`<div className="p-5"><p>The account ${st.email} has no staff access.</p><button onClick=${logout} className="mt-3 rounded-xl pnl px-4 font-semibold">Switch account</button></div>`;
+  const tabs = [['scan', 'Scan', 'scan'], ['dash', 'Dashboard', 'chart'], ...(st.role === 'owner' ? [['set', 'Settings', 'set']] : [])];
   return html`<div>
     <div className="px-4 pt-3 flex items-center justify-between gap-2"><div className="min-w-0"><div className="brand text-xl">${m.name}</div><div className="text-xs mut truncate">Staff · ${st.email}</div></div>
-      <button onClick=${logout} className="pnl rounded-full w-11 grid place-items-center shrink-0" aria-label="Se déconnecter"><${I} n="out" s=${18}/></button></div>
+      <button onClick=${logout} className="pnl rounded-full w-11 grid place-items-center shrink-0" aria-label="Sign out"><${I} n="out" s=${18}/></button></div>
     <div className=${`grid gap-1 mx-4 mt-3 p-1 rounded-xl pnl ${tabs.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>${tabs.map(([k, l, ic]) => html`<button key=${k} onClick=${() => setTab(k)} className=${`rounded-lg text-xs font-bold flex flex-col items-center justify-center gap-0.5 py-1 ${tab === k ? 'bg-[#1E293B] text-white' : 'mut'}`}><${I} n=${ic} s=${16}/>${l}</button>`)}</div>
     ${tab === 'scan' ? html`<${Scanner} m=${m} toast=${toast}/>` : tab === 'dash' ? html`<${Dashboard} m=${m}/>` : html`<${Settings} m=${m} setM=${setM} toast=${toast}/>`}
   </div>`;
@@ -307,8 +311,8 @@ const App = () => {
   const toast = useCallback(t => { setMsg(t); clearTimeout(window.__t); window.__t = setTimeout(() => setMsg(''), 3000); }, []);
   useEffect(() => { const h = () => setRoute(location.hash); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
   useEffect(() => { sb.from('merchants').select('*').eq('slug', MERCHANT_SLUG).single().then(({ data, error }) => error ? setErr(errMsg(error)) : setM(data)); }, []);
-  if (err) return html`<p className="p-6">Impossible de charger l'appli : ${err}</p>`;
-  if (!m) return html`<p className="p-6 mut">Chargement…</p>`;
+  if (err) return html`<p className="p-6">Could not load the app: ${err}</p>`;
+  if (!m) return html`<p className="p-6 mut">Loading…</p>`;
   return html`<div className="min-h-screen"><div className="max-w-md mx-auto">
     ${route === '#staff' ? html`<${StaffApp} m=${m} setM=${setM} toast=${toast}/>` : html`<${ClientApp} m=${m} toast=${toast}/>`}
   </div><${Toast} msg=${msg}/></div>`;

@@ -183,7 +183,7 @@ const ClientApp = ({ m, toast }) => {
       <button disabled=${!bd || !bmo} onClick=${async () => { const r = await sb.rpc('set_birthday', { p_day: +bd, p_month: +bmo }); if (r.error) return toast(errMsg(r.error)); toast('Birthday saved!'); load(); }} className=${`w-full rounded-xl font-bold py-2 ${bd && bmo ? 'bg-[#1E293B] text-white' : 'pnl opacity-50'}`}>Save my birthday</button></div>` : null}
     <h3 className="font-bold mt-5 mb-2 flex items-center gap-2"><${I} n="hist" s=${18}/>History</h3>
     <ul className="pnl rounded-2xl">
-      ${tx.length === 0 ? html`<li className="p-4 mut text-sm">No cocktails yet. Show your QR code at the bar each time you order a cocktail: 1 cocktail = 1 stamp 🍹</li>` : null}
+      ${tx.length === 0 ? html`<li className="p-4 mut text-sm">No cocktails yet. Show your QR code at the bar each time you order a cocktail: 1 cocktail = 1 stamp 🍹 (cocktails only)</li>` : null}
       ${tx.map(t => html`<li key=${t.id} className="p-3 flex items-center gap-3 border-b last:border-0" style=${{ borderColor: 'var(--line)' }}>
         <span className=${`w-9 h-9 rounded-full grid place-items-center shrink-0 ${t.type === 'reward' ? 'bg-[#D4AF37] text-[#1b1406]' : 'bg-[#1E293B] text-white'}`}><${I} n=${t.type === 'reward' ? 'gift' : 'check'} s=${16}/></span>
         <div className="flex-1"><div className="text-sm font-semibold">${t.type === 'reward' ? `Reward: ${m.reward_label}` : t.type === 'birthday' ? '🎂 Birthday gift: +1 stamp' : `+${t.quantity} stamp${t.quantity > 1 ? 's' : ''}`}</div><div className="text-xs mut">${fmt(t.created_at)}</div></div></li>`)}
@@ -259,7 +259,7 @@ const Scanner = ({ m, toast }) => {
       <div className="h-2 rounded-full mt-3 overflow-hidden" style=${{ background: 'var(--line)' }}><div className="h-full bg-[#D4AF37] transition-all" style=${{ width: Math.min(100, hit.stamps / req * 100) + '%' }}/></div>
       ${m.member_perk ? html`<div className="mt-3 rounded-xl bg-[#D4AF37]/15 text-sm font-semibold px-3 py-2">Member: apply <b>${m.member_perk}</b></div>` : null}
       ${done ? html`<p className="mt-3 text-sm font-semibold text-emerald-600 flex items-center gap-1"><${I} n="check" s=${16}/>${done}</p>` : null}
-      <p className="text-xs mut mt-4 text-center">1 stamp per cocktail bought (not water, soft drinks or food)</p>
+      <p className="mt-4 text-center text-sm font-bold rounded-xl py-2 bg-[#D4AF37]/15 text-[#7a5d00]">🍹 Only for cocktails: no water, soft drinks, beers or food</p>
       <div className="grid grid-cols-3 gap-2 mt-2">${[1, 2, 3].map(n => html`<button key=${n} disabled=${busy || hit.stamps >= req} onClick=${() => act('add_stamps', { p_card: hit.card_id, p_qty: n }, `+${Math.min(n, req - hit.stamps)} cocktail stamp${n > 1 ? 's' : ''}`)} className=${`rounded-xl font-bold text-lg h-14 ${hit.stamps >= req ? 'opacity-40 pnl' : 'bg-[#1E293B] text-white'}`}>+${n} 🍹</button>`)}</div>
       <button disabled=${busy || hit.stamps < req} onClick=${() => act('redeem_reward', { p_card: hit.card_id }, 'Free cocktail given, card reset')} className=${`w-full mt-2 rounded-xl font-bold py-3 flex items-center justify-center gap-2 ${hit.stamps >= req ? 'bg-[#D4AF37] text-[#1b1406]' : 'pnl opacity-50'}`}><${I} n="gift" s=${18}/>Give the free cocktail</button>
       ${hit.stamps < req ? html`<p className="text-xs mut mt-2 text-center">Unlocked after ${req} cocktails: the next house cocktail is free.</p>` : null}
